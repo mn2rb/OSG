@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Jupyter / OS
+.ipynb_checkpoints/
+.DS_Store
+
+# W&B local/offline runs & secrets
+wandb/
+*.wandb
+.env
+.env.*
+
+# Gradio
+.gradio/
+flagged/
