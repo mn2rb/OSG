@@ -8,7 +8,6 @@ End-to-end machine learning and analytics application built with **Gradio**, **s
 | Clean project code | `train.py`, `app.py`, `requirements.txt`, `data/`, `models/` |
 | W&B project (runs, artifacts, monitoring) | https://forge.coreweave.com/wandb/bouroumanamoundher-esi/OSG |
 | Live Gradio app | https://moundher-osg.hf.space — Space repo: https://huggingface.co/spaces/moundher/OSG |
-| Video demo script | `DEMO_SCRIPT.md` *(recoverable from git history `git show decc40e:DEMO_SCRIPT.md`)* |
 
 ---
 
