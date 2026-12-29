@@ -1,5 +1,5 @@
 {
-  "trained_at": "2026-12-29T15:06:23.303094+00:00",
+  "trained_at": "2026-12-29T15:26:40.342902+00:00",
   "model_name": "random_forest",
   "threshold": 0.5700000000000001,
   "selection_metric": "roc_auc",
@@ -1198,9 +1198,9 @@
     "medal_rate": 0.18482857914154593
   },
   "wandb": {
-    "project": "seds-paris2024-medal-predictor",
-    "entity": null,
-    "mode": "disabled",
+    "project": "OSG",
+    "entity": "bouroumanamoundher-esi",
+    "mode": "online",
     "model_collection": "paris2024-medal-predictor"
   }
 }

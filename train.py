@@ -287,6 +287,8 @@ def main() -> None:
     if mode == "online" and not os.getenv("WANDB_API_KEY"):
         print("[W&B] WANDB_API_KEY not set — falling back to offline mode.")
         mode = "offline"
+    # W&B validates the WANDB_MODE environment variable itself; keep it in sync
+    os.environ["WANDB_MODE"] = mode
 
     os.makedirs(MODEL_DIR, exist_ok=True)
     athletes, medallists, nocs = load_data()

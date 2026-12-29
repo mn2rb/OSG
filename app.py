@@ -28,6 +28,21 @@ from collections import Counter, deque
 from datetime import datetime, timezone
 from pathlib import Path
 
+# ZeroGPU Spaces require at least one @spaces.GPU-decorated function at startup.
+# Our model is CPU-based, so this lightweight marker simply satisfies the runtime check.
+try:
+    import spaces
+except Exception:  # local / non-Space environments
+    spaces = None
+
+if spaces is not None:
+    try:
+        @spaces.GPU
+        def _spaces_gpu_marker(x=None):
+            return x
+    except Exception:
+        pass
+
 import gradio as gr
 import joblib
 import numpy as np
@@ -370,6 +385,7 @@ def init_inference_wandb():
         return
     if mode == "online" and not os.getenv("WANDB_API_KEY"):
         mode = "offline"
+    os.environ["WANDB_MODE"] = mode
     try:
         WANDB_RUN = wandb.init(
             project=WANDB_PROJECT,
