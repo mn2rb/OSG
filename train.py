@@ -55,6 +55,14 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 MODEL_DIR = ROOT / "models"
 
+# Load local secrets / config from .env (never commit .env — it is git-ignored)
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+except Exception:
+    pass
+
 WANDB_PROJECT = os.getenv("WANDB_PROJECT", "seds-paris2024-medal-predictor")
 WANDB_ENTITY = os.getenv("WANDB_ENTITY") or None
 MODEL_COLLECTION = os.getenv("WANDB_MODEL_COLLECTION", "paris2024-medal-predictor")

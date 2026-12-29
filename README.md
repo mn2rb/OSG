@@ -109,19 +109,29 @@ The dataset is already in `data/`. To re-download or refresh it from Kaggle:
 kaggle datasets download -d piterfm/paris-2024-olympic-summer-games -p data --unzip
 ```
 
-### 3. Train & track models
+### 3. Configure `.env` (secrets & settings)
+
+Copy `.env.example` to `.env` and fill in your values. `.env` is already git-ignored and both `train.py` and `app.py` load it automatically.
 
 ```bash
-# Online W&B (recommended for submission):
-export WANDB_API_KEY=...          # from https://wandb.ai/authorize
-export WANDB_ENTITY=your-entity   # optional; defaults to your W&B default entity
-export WANDB_PROJECT=seds-paris2024-medal-predictor
+cp .env.example .env
+# then edit .env:
+# WANDB_API_KEY=...
+# WANDB_ENTITY=your-entity
+# WANDB_PROJECT=seds-paris2024-medal-predictor
+# WANDB_MODE=auto        # auto -> online when key is set, else offline
+# HF_TOKEN=...           # optional, for HF Spaces deployment
+# GITHUB_TOKEN=...       # optional, for pushing the repo
+```
+
+### 4. Train & track models
+
+```bash
+# Uses .env automatically (online W&B if WANDB_API_KEY is set, else offline)
 python train.py
 
-# Offline / local demo (no account needed):
+# Force offline / disable W&B if needed:
 python train.py --wandb-mode offline
-
-# No W&B at all:
 python train.py --wandb-mode disabled
 ```
 
@@ -129,7 +139,7 @@ Training takes about 10 seconds on a laptop CPU and rewrites everything in `mode
 
 Optional **hyperparameter sweep** in the W&B UI: create a sweep in project `seds-paris2024-medal-predictor` using the `random_forest` parameters logged in `config` (`n_estimators`, `min_samples_leaf`, `max_features`) and run `wandb agent <sweep-id>` after wiring the sweep into `train.py` if required by your report.
 
-### 4. Launch the Gradio app
+### 5. Launch the Gradio app
 
 ```bash
 python app.py
@@ -142,7 +152,7 @@ Environment variables:
 |---|---|---|
 | `PORT` | `7860` | Server port |
 | `GRADIO_SHARE` | `0` | Set to `1` for a temporary public `gradio.live` link |
-| `WANDB_API_KEY` | — | Enables online inference logging when set |
+| `WANDB_API_KEY` | — | Enables online inference logging when set (read from `.env` or shell) |
 | `WANDB_ENTITY` | — | W&B entity/team |
 | `WANDB_PROJECT` | `seds-paris2024-medal-predictor` | W&B project name |
 | `WANDB_MODE` | `auto` | `online` if key set, else `offline` for the app; use `disabled` to turn logging off |

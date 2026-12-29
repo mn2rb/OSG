@@ -15,6 +15,7 @@ wandb/
 *.wandb
 .env
 .env.*
+!.env.example
 
 # Gradio
 .gradio/

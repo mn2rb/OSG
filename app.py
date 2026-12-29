@@ -42,6 +42,14 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 MODEL_DIR = ROOT / "models"
 
+# Load local secrets / config from .env (never commit .env — it is git-ignored)
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+except Exception:
+    pass
+
 WANDB_PROJECT = os.getenv("WANDB_PROJECT", "seds-paris2024-medal-predictor")
 WANDB_ENTITY = os.getenv("WANDB_ENTITY") or None
 REFERENCE_DATE = pd.Timestamp("2024-07-26")
@@ -354,7 +362,7 @@ def init_inference_wandb():
         WANDB_MESSAGE = f"wandb not installed ({exc})"
         return
     mode = os.getenv("WANDB_MODE", "").strip().lower()
-    if not mode:
+    if not mode or mode == "auto":
         mode = "online" if os.getenv("WANDB_API_KEY") else "offline"
     if mode in {"disabled", "off", "none"}:
         WANDB_MODE_USED = "disabled"
