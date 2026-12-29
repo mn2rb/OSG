@@ -39,15 +39,23 @@ End-to-end machine learning and analytics application built with **Gradio**, **s
 **Problem:** predict whether an athlete wins at least one medal at Paris 2024 (binary classification, 18.5 % positive class).
 
 **Features:** age at Games, height, weight, BMI (with missing-value indicators), gender, sport and NOC.
-**Models compared (all tracked in W&B):**
+**Hyperparameter tuning (3 W&B sweeps, 18 grid-search trials + 1 final run = 19 runs):**
 
-| Model | ROC-AUC | PR-AUC | Accuracy | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|---:|---:|
-| Logistic Regression | 0.7643 | 0.3821 | 0.6883 | 0.3401 | 0.7299 | 0.4640 |
-| **Random Forest (selected)** | **0.8593** | **0.6705** | **0.8187** | **0.5067** | **0.7372** | **0.6006** |
-| Hist. Gradient Boosting | 0.8127 | 0.5577 | 0.7629 | 0.4169 | 0.7080 | 0.5248 |
+| Sweep | Family | Configurations | Link |
+|---|---|---:|---|
+| `logreg-hpo-sweep` | Logistic Regression (`C ∈ {0.05, 0.5, 2, 10}`) | 4 runs | https://forge.coreweave.com/wandb/bouroumanamoundher-esi/OSG/sweeps/6x7lw58i |
+| `random-forest-hpo-sweep` | Random Forest (`n_estimators ∈ {150, 300}` × `min_samples_leaf ∈ {1, 3, 5}`) | 6 runs | https://forge.coreweave.com/wandb/bouroumanamoundher-esi/OSG/sweeps/bhoak4fi |
+| `hist-gbdt-hpo-sweep` | Hist. Gradient Boosting (`learning_rate`, `max_iter`, `max_leaf_nodes`) | 8 runs | https://forge.coreweave.com/wandb/bouroumanamoundher-esi/OSG/sweeps/c3bz3rvq |
 
-With the tuned decision threshold (≈ 0.57), the selected Random Forest reaches **accuracy 0.861, precision 0.624, recall 0.618, F1 0.621** on the held-out 20 % test split.
+**Best configuration per family (all tracked in W&B, selected on held-out ROC-AUC):**
+
+| Model | Best params | ROC-AUC | PR-AUC | Accuracy | Precision | Recall | F1 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | `C=0.5` | 0.7644 | 0.3837 | 0.6955 | 0.3468 | 0.7324 | 0.4707 |
+| **Random Forest (selected)** | **`n_estimators=150, min_samples_leaf=1`** | **0.8657** | **0.7065** | **0.8916** | **0.7796** | **0.5766** | **0.6629** |
+| Hist. Gradient Boosting | `lr=0.10, max_iter=250, leaves=31` | 0.8171 | 0.5837 | 0.7625 | 0.4146 | 0.6910 | 0.5182 |
+
+With the tuned F1-maximising decision threshold (≈ 0.38), the selected Random Forest reaches **accuracy 0.883, precision 0.704, recall 0.630, F1 0.665** on the held-out 20 % test split.
 
 **Inference UI:**
 - Inputs: gender, sport, NOC, age, height, weight (+ “unknown” checkboxes for missing measurements).
@@ -61,8 +69,8 @@ With the tuned decision threshold (≈ 0.57), the selected Random Forest reaches
 
 ### 3. MLOps, monitoring & tracking (W&B)
 
-- **Experiment tracking** — `train.py` creates one W&B run per candidate model with hyperparameters, metrics, ROC curve and feature-importance plots.
-- **Model registry & artifacts** — logs the versioned dataset artifact (`paris2024-olympic-dataset`) and model artifact (`paris2024-medal-predictor`, containing `best_model.joblib`, metadata and metrics), and links the best model to the W&B Model Registry when running online.
+- **Experiment tracking & hyperparameter sweeps** — `train.py` creates 3 real W&B Sweeps (grid search: 4 Logistic Regression + 6 Random Forest + 8 HistGradientBoosting trials = 18 sweep runs) plus 1 final consolidated run. Each run logs hyperparameters, metrics, ROC curve, feature-importance plot and, for boosting trials, **validation loss curves** (validation log loss and ROC-AUC vs. boosting iteration).
+- **Model registry & artifacts** — logs the versioned dataset artifact (`paris2024-olympic-dataset`) and model artifact (`paris2024-medal-predictor`, containing `best_model.joblib`, metadata, metrics and loss curve), and links the best model to the W&B Model Registry when running online.
 - **Live inference monitoring** — the Gradio app opens a W&B inference run and streams per-query metrics: latency, predicted probability, predicted class, confidence, input features, rolling drift metrics (age drift, positive rate, mean probability), recent-predictions table and user feedback.
 - **Graceful fallback** — if no `WANDB_API_KEY` is configured, W&B runs in **offline** mode from the app (or can be disabled with `WANDB_MODE=disabled`), so the app never crashes without credentials.
 
@@ -86,7 +94,7 @@ sedsproject/
     ├── best_model.joblib       # Trained sklearn Pipeline (preprocessor + classifier)
     ├── model_metadata.json     # Metrics, features, options, feature importance, baseline stats
     ├── metrics.json            # Compact metrics summary
-    ├── roc_curves.png, feature_importance.png, confusion_matrix.png
+    ├── roc_curves.png, feature_importance.png, confusion_matrix.png, loss_curve.png
 ```
 
 ---
